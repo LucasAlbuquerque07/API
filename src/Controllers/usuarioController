@@ -1,0 +1,122 @@
+const usuarios = require('../data/usuarios');
+
+exports.listarUsuarios = (req, res) => {
+
+    res.status(200).json(usuarios);
+};
+
+
+exports.criarUsuario = (req, res) => {
+
+    const { nome, email, tipo } = req.body;
+
+    if (!nome || !email || !tipo) {
+
+        return res.status(400).json({
+            erro: 'Todos os campos sao obrigatorios'
+        });
+    }
+
+    if (!email.includes('@')) {
+
+        return res.status(400).json({
+            erro: 'Email invalido'
+        });
+    }
+
+    if (tipo !== 'admin' && tipo !== 'comum') {
+
+        return res.status(400).json({
+            erro: 'Tipo deve ser admin ou comum'
+        });
+    }
+
+    const emailExiste = usuarios.find(
+        usuario => usuario.email === email
+    );
+
+    if (emailExiste) {
+
+        return res.status(400).json({
+            erro: 'Email ja cadastrado'
+        });
+    }
+
+    const novoUsuario = {
+        id: usuarios.length + 1,
+        nome,
+        email,
+        tipo
+    };
+
+
+    usuarios.push(novoUsuario);
+
+    res.status(201).json({
+        mensagem: 'Usuario criado com sucesso',
+        usuario: novoUsuario
+    });
+};
+
+exports.listarPorTipo = (req, res) => {
+
+    const { tipo } = req.params;
+
+    const usuariosFiltrados = usuarios.filter(
+        usuario => usuario.tipo === tipo
+    );
+
+    res.status(200).json(usuariosFiltrados);
+};
+
+exports.atualizarUsuario = (req, res) => {
+
+    const { id } = req.params;
+
+    const { nome, email, tipo } = req.body;
+
+    const usuario = usuarios.find(
+        usuario => usuario.id == id
+    );
+
+    if (!usuario) {
+
+        return res.status(404).json({
+            erro: 'Usuario nao encontrado'
+        });
+    }
+
+    usuario.nome = nome || usuario.nome;
+    usuario.email = email || usuario.email;
+    usuario.tipo = tipo || usuario.tipo;
+
+
+    res.status(200).json({
+        mensagem: 'Usuario atualizado',
+        usuario
+    });
+};
+
+
+exports.deletarUsuario = (req, res) => {
+
+    const { id } = req.params;
+
+
+    const indice = usuarios.findIndex(
+        usuario => usuario.id == id
+    );
+
+    if (indice === -1) {
+
+        return res.status(404).json({
+            erro: 'Usuario nao encontrado'
+        });
+    }
+
+    usuarios.splice(indice, 1);
+
+    res.status(200).json({
+        mensagem: 'Usuario removido'
+    });
+};
